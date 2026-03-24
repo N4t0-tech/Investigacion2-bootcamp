@@ -26,3 +26,19 @@ En resumen: Una IP publica/privada habla de "dónde" se ve la direccion, y está
 | Estática | Una dirección fija que no cambia, se configura a mano | En servidores, cámaras IP o impresoras de red que siempre deben estar en la misma dirección | Un servidor web siempre en 192.168.1.10 |
 | Dinámica | Una dirección que se asigna automáticamente y puede cambiar cada vez que te conectas | En la mayoría de dispositivos de casa o la oficina, donde no necesitas una IP fija | Tu celular recibe 192.168.1.50 hoy y mañana podría tener 192.168.1.53 |
 
+---
+
+# Conexion directa con desarrollo
+
+## ¿Qué IP usa tu backend cuando está en local vs producción?
+Cuando desarrollas en local, tu backend corre en 127.0.0.1, que es la famosa localhost. Es una dirección especial que significa "este mismo computador". Solo tú puedes verlo. En cambio, cuando subes tu app a producción (un servidor en la nube como AWS, DigitalOcean, etc.), el backend usa una IP pública como 34.215.100.52, que cualquier persona en internet puede alcanzar.
+
+## ¿Por qué no puedes acceder a localhost de otro computador?
+Porque 127.0.0.1 es una dirección de loopback: apunta siempre a la propia máquina donde se ejecuta. Si desde tu PC escribes localhost, llegas a tu PC. Si tu compañero escribe localhost en la suya, llega a la suya. Nunca sale a la red, así que es imposible que otro equipo lo alcance.
+
+## ¿Qué pasa cuando haces npm run dev o levantas un servidor en 127.0.0.1?
+Tu máquina abre un puerto (típicamente el 3000, 5173, 8080, etc.) y empieza a escuchar peticiones, pero solo desde tu propio equipo. Por eso accedes con http://localhost:3000 en tu navegador. Si quisieras que otro dispositivo en tu red local lo vea (por ejemplo, probar desde tu celular), tendrías que levantar el servidor en 0.0.0.0 en vez de 127.0.0.1, lo que lo expone a toda la red local.
+
+## ¿Qué IP usa una base de datos en la nube?
+Depende del servicio. Puede ser una IP pública o un hostname que resuelve a una, por ejemplo algo como db-produccion.us-east-1.rds.amazonaws.com que internamente apunta a una IP pública tipo 52.73.140.20. En entornos bien configurados, la base de datos usa una IP privada dentro de la misma red del servidor para que no quede expuesta directamente a internet.
+¿Quieres que sigamos con más temas o armamos un resumen general de todo esto?
