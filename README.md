@@ -41,4 +41,23 @@ Tu máquina abre un puerto (típicamente el 3000, 5173, 8080, etc.) y empieza a 
 
 ## ¿Qué IP usa una base de datos en la nube?
 Depende del servicio. Puede ser una IP pública o un hostname que resuelve a una, por ejemplo algo como db-produccion.us-east-1.rds.amazonaws.com que internamente apunta a una IP pública tipo 52.73.140.20. En entornos bien configurados, la base de datos usa una IP privada dentro de la misma red del servidor para que no quede expuesta directamente a internet.
-¿Quieres que sigamos con más temas o armamos un resumen general de todo esto?
+
+
+# Caso práctico: Frontend funciona pero no conecta al backend
+
+## ¿Podría ser un problema de IP?
+Sí. Si el frontend apunta a una dirección que no corresponde al backend (por ejemplo, localhost en producción), la conexión no se establecerá. Es una de las causas más frecuentes, especialmente al migrar entre entornos.
+
+## ¿Qué se debería revisar primero?
+Verificar que el backend esté activo (curl http://localhost:8080/api/health), luego inspeccionar la URL configurada en el frontend (código o .env), y finalmente confirmar que el puerto esté accesible sin restricciones de red.
+
+## Errores frecuentes
+- IP incorrecta. El frontend mantiene localhost en producción o apunta a una dirección que no corresponde al entorno actual.
+
+- Puerto erróneo u ocupado. El backend opera en un puerto distinto al configurado en el frontend, o el puerto está ocupado por otro proceso.
+
+- CORS. El backend rechaza solicitudes porque el origen del frontend no está en la lista de orígenes permitidos.
+
+- Firewall o reglas de red. El código es correcto pero el tráfico es bloqueado a nivel de infraestructura (firewall, Security Groups, 
+etc.).
+- Variables de entorno no cargadas. El .env existe pero no se lee correctamente, causando que se utilicen valores por defecto incorrectos.
