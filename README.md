@@ -30,28 +30,29 @@ En resumen: Una IP publica/privada habla de "dónde" se ve la direccion, y está
 
 # Conexion directa con desarrollo
 
-## ¿Qué IP usa tu backend cuando está en local vs producción?
+1.- ¿Qué IP usa tu backend cuando está en local vs producción?
 Cuando desarrollas en local, tu backend corre en 127.0.0.1, que es la famosa localhost. Es una dirección especial que significa "este mismo computador". Solo tú puedes verlo. En cambio, cuando subes tu app a producción (un servidor en la nube como AWS, DigitalOcean, etc.), el backend usa una IP pública como 34.215.100.52, que cualquier persona en internet puede alcanzar.
 
-## ¿Por qué no puedes acceder a localhost de otro computador?
+2.- ¿Por qué no puedes acceder a localhost de otro computador?
 Porque 127.0.0.1 es una dirección de loopback: apunta siempre a la propia máquina donde se ejecuta. Si desde tu PC escribes localhost, llegas a tu PC. Si tu compañero escribe localhost en la suya, llega a la suya. Nunca sale a la red, así que es imposible que otro equipo lo alcance.
 
-## ¿Qué pasa cuando haces npm run dev o levantas un servidor en 127.0.0.1?
+3.-  ¿Qué pasa cuando haces npm run dev o levantas un servidor en 127.0.0.1?
 Tu máquina abre un puerto (típicamente el 3000, 5173, 8080, etc.) y empieza a escuchar peticiones, pero solo desde tu propio equipo. Por eso accedes con http://localhost:3000 en tu navegador. Si quisieras que otro dispositivo en tu red local lo vea (por ejemplo, probar desde tu celular), tendrías que levantar el servidor en 0.0.0.0 en vez de 127.0.0.1, lo que lo expone a toda la red local.
 
-## ¿Qué IP usa una base de datos en la nube?
+4.- ¿Qué IP usa una base de datos en la nube?
 Depende del servicio. Puede ser una IP pública o un hostname que resuelve a una, por ejemplo algo como db-produccion.us-east-1.rds.amazonaws.com que internamente apunta a una IP pública tipo 52.73.140.20. En entornos bien configurados, la base de datos usa una IP privada dentro de la misma red del servidor para que no quede expuesta directamente a internet.
 
+---
 
 # Caso práctico: Frontend funciona pero no conecta al backend
 
-## ¿Podría ser un problema de IP?
+1.- ¿Podría ser un problema de IP?
 Sí. Si el frontend apunta a una dirección que no corresponde al backend (por ejemplo, localhost en producción), la conexión no se establecerá. Es una de las causas más frecuentes, especialmente al migrar entre entornos.
 
-## ¿Qué se debería revisar primero?
+2.- ¿Qué se debería revisar primero?
 Verificar que el backend esté activo (curl http://localhost:8080/api/health), luego inspeccionar la URL configurada en el frontend (código o .env), y finalmente confirmar que el puerto esté accesible sin restricciones de red.
 
-## Errores frecuentes
+3.- Errores frecuentes
 - IP incorrecta. El frontend mantiene localhost en producción o apunta a una dirección que no corresponde al entorno actual.
 
 - Puerto erróneo u ocupado. El backend opera en un puerto distinto al configurado en el frontend, o el puerto está ocupado por otro proceso.
@@ -61,3 +62,22 @@ Verificar que el backend esté activo (curl http://localhost:8080/api/health), l
 - Firewall o reglas de red. El código es correcto pero el tráfico es bloqueado a nivel de infraestructura (firewall, Security Groups, 
 etc.).
 - Variables de entorno no cargadas. El .env existe pero no se lee correctamente, causando que se utilicen valores por defecto incorrectos.
+
+---
+
+# DHCP y DNS: lo mínimo que todo developer debe saber
+
+1.-¿Qué hace DHCP?
+DHCP (Dynamic Host Configuration Protocol) es el servicio que asigna automáticamente una dirección IP a cada dispositivo que se conecta a una red. Sin él, habría que configurar manualmente la IP, la máscara de subred, la puerta de enlace y el servidor DNS en cada equipo. En términos prácticos, es la razón por la que conectas tu notebook al WiFi y simplemente funciona.
+
+2.-¿Qué hace DNS?
+DNS (Domain Name System) traduce nombres de dominio legibles como google.com a direcciones IP como 142.250.80.46. Funciona como una agenda de contactos: en lugar de memorizar números, buscas por nombre. Sin DNS, habría que escribir la IP directamente en el navegador para acceder a cualquier sitio.
+
+## ¿Qué pasa cuando escribes google.com en el navegador?
+1. Tu equipo ya tiene una IP asignada por DHCP, que también le indicó qué servidor DNS utilizar.
+2. El navegador consulta al servidor DNS: "¿cuál es la IP de google.com?"
+3. El servidor DNS responde con la dirección IP correspondiente (por ejemplo, 142.250.80.46).
+4. El navegador establece una conexión con esa IP en el puerto 443 (HTTPS).
+5. El servidor de Google recibe la solicitud, la procesa y devuelve la página.
+6. El navegador renderiza el contenido y lo muestra en pantalla.
+En resumen, DHCP te conecta a la red y DNS te permite navegar por nombre en lugar de por número. Ambos trabajan en segundo plano, pero sin ellos el desarrollo web tal como lo conocemos no funcionaría.
