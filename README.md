@@ -81,3 +81,15 @@ DNS (Domain Name System) traduce nombres de dominio legibles como google.com a d
 5. El servidor de Google recibe la solicitud, la procesa y devuelve la página.
 6. El navegador renderiza el contenido y lo muestra en pantalla.
 En resumen, DHCP te conecta a la red y DNS te permite navegar por nombre en lugar de por número. Ambos trabajan en segundo plano, pero sin ellos el desarrollo web tal como lo conocemos no funcionaría.
+
+---
+
+# Analogía: Tu barrio como una red
+
+- IP = la dirección de tu casa. Es el número único que identifica dónde vives. Sin ella, ningún correo ni encomienda podría llegar a destino.
+
+- DNS = la agenda de contactos del barrio. Sabes que quieres ir "a la casa de Juan", pero no te sabes la dirección exacta. La agenda traduce ese nombre a la dirección real para que puedas llegar.
+
+- DHCP = el administrador del barrio que asigna direcciones automáticamente. Cuando alguien nuevo se muda, este administrador le entrega un número de casa disponible, le indica cuál es la salida principal del barrio (puerta de enlace) y le entrega una copia de la agenda de contactos (servidor DNS). Todo sin que el nuevo vecino tenga que hacer nada.
+
+El flujo completo sería: llegas al barrio, el administrador (DHCP) te asigna una dirección (IP) y te entrega la agenda (DNS). Cuando quieres visitar a alguien, consultas la agenda para saber su dirección exacta y te diriges allá.
